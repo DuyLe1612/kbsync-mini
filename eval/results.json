@@ -1,0 +1,192 @@
+[
+  {
+    "id": "q01",
+    "kind": "in_scope",
+    "question": "How do I add a YouTube video?",
+    "expect_article_ids": [
+      "360051014713"
+    ],
+    "answer": "To add a YouTube video in OptiSigns:\n\n- Go to **Files/Assets** → **Apps**.\n- Search for **YouTube** and select the **YouTube** app.\n- Paste the YouTube video link into the **URL** field. Regular video links, share links, and YouTube Shorts links are supported.\n- Optional: adjust **Caption**, **Mute**, or **Playback Options** like **Start At** and **End At**.\n- Click **Save**. The YouTube asset will appear in **Files/Assets**, and you can assign it to a screen, playlist, schedule, or split screen. \n\nTo show it on a screen: go to **Screens** → **Edit** the screen → set **Content Type** to **Asset** → **Change** selected asset → choose your YouTube app → **Save**. \n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns"
+    ],
+    "checks": {
+      "has_citation": true,
+      "max_3_citations": true,
+      "max_5_bullets": true,
+      "citations_exist": true,
+      "expected_article_cited": true,
+      "answered": true
+    },
+    "judge_reason": "The reply directly answers how to add a YouTube video in OptiSigns with relevant steps.",
+    "passed": true
+  },
+  {
+    "id": "q02",
+    "kind": "in_scope",
+    "question": "I deleted a playlist by mistake. Can I get it back?",
+    "expect_article_ids": [
+      "58353855836307"
+    ],
+    "answer": "Yes. Deleted playlists stay in **Trash for 30 days** and can be restored from there .\n\n- Go to **Playlists**.\n- Click **Trash** in the sidebar.\n- Select the deleted playlist.\n- Click **Restore**. It will return to its original folder; if that folder no longer exists, it restores to the top level/root .\n\nNote: If you don’t see it, you may only be able to view items you deleted yourself unless you’re the Owner or Super Admin .\n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/28295104605843-How-to-Create-Use-Playlists  \nArticle URL: https://support.optisigns.com/hc/en-us/articles/58353855836307-How-to-Use-Trash-to-Restore-Deleted-Content",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/28295104605843-How-to-Create-Use-Playlists",
+      "https://support.optisigns.com/hc/en-us/articles/58353855836307-How-to-Use-Trash-to-Restore-Deleted-Content"
+    ],
+    "checks": {
+      "has_citation": true,
+      "max_3_citations": true,
+      "max_5_bullets": true,
+      "citations_exist": true,
+      "expected_article_cited": true,
+      "answered": true
+    },
+    "judge_reason": "The bot directly answered how to restore a deleted playlist from Trash.",
+    "passed": true
+  },
+  {
+    "id": "q03",
+    "kind": "in_scope",
+    "question": "How do I pair a new screen with my OptiSigns account?",
+    "expect_article_ids": [
+      "360016374813"
+    ],
+    "answer": "To pair a new screen with your OptiSigns account:\n\n- Install and open the OptiSigns app on your player/device. It will show a **pairing code** on the screen. \n- On your computer, go to **https://app.optisigns.com** and sign in.\n- Go to the **Screens** page and click **Add Screen**.\n- Enter the pairing code shown on your screen into **Pair code**, then click **Pair**. \n- If the code includes lowercase letters, select **Use lowercase pairing code** before pairing. Once successful, the screen will show **Paired**. \n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360016374813-Set-Up-Add-or-Unpair-a-Screen",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/360016374813-Set-Up-Add-or-Unpair-a-Screen"
+    ],
+    "checks": {
+      "has_citation": true,
+      "max_3_citations": true,
+      "max_5_bullets": true,
+      "citations_exist": true,
+      "expected_article_cited": true,
+      "answered": true
+    },
+    "judge_reason": "The reply directly answers how to pair a new screen with an OptiSigns account using relevant steps.",
+    "passed": true
+  },
+  {
+    "id": "q04",
+    "kind": "in_scope",
+    "question": "How can I show several pieces of content on one screen at the same time, in different zones?",
+    "expect_article_ids": [
+      "360026559573"
+    ],
+    "answer": "Use the **Split Screen** app. It divides one screen into multiple zones, and each zone can play its own content, such as a video, social feed, weather ticker, asset, playlist, or schedule .\n\n- Go to **Files/Assets → Apps**, search for **Split Screen**, and open it.\n- Choose a template like **2 Mains + 1 Ticker**, **2 Mains**, **4 Splits**, or start with **Custom**.\n- In **Properties**, select each zone and choose what it should play: **Asset**, **Playlist**, or **Schedule** .\n- Resize or move zones by dragging them, or enter exact **Top, Left, Width, Height** values.\n- Click **Preview**, then **Save** or **Push to Screen** to assign it to your screen.\n\nNote: Split Screen requires the **Standard Plan or higher**; the Free plan allows up to 3 zones per screen. Split Screen does not play on Roku, and heavy layouts with 4+ zones may have performance issues on some devices .\n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360026559573-How-to-Create-and-Use-the-Split-Screen-App",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/360026559573-How-to-Create-and-Use-the-Split-Screen-App"
+    ],
+    "checks": {
+      "has_citation": true,
+      "max_3_citations": true,
+      "max_5_bullets": true,
+      "citations_exist": true,
+      "expected_article_cited": true,
+      "answered": true
+    },
+    "judge_reason": "The reply directly answers how to display multiple content zones using OptiSigns Split Screen.",
+    "passed": true
+  },
+  {
+    "id": "q05",
+    "kind": "in_scope",
+    "question": "How do I schedule different content for mornings and evenings?",
+    "expect_article_ids": [
+      "360016981853"
+    ],
+    "answer": "Use **Schedules** to play different content by time of day.\n\n- Go to **Schedules** → **Create Schedule**.\n- Click **Add Event** and choose the asset or playlist for the **morning** content.\n- Set the morning start/end time, and make it repeating if needed.\n- Add another event for the **evening** content with its own start/end time.\n- Assign the schedule to your screen: **Screens** → **Edit** → **Content Type: Schedule** → select your schedule → **Save**. A screen plays whichever schedule event is active at that time; if no event is active, it plays the schedule’s default content or nothing if none is set .\n\nNote: each screen uses its own local time zone, so a 9 AM event plays at 9 AM local time for that screen .\n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360016981853-Creating-and-Using-Schedules-with-OptiSigns",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/360016981853-Creating-and-Using-Schedules-with-OptiSigns"
+    ],
+    "checks": {
+      "has_citation": true,
+      "max_3_citations": true,
+      "max_5_bullets": true,
+      "citations_exist": true,
+      "expected_article_cited": true,
+      "answered": true
+    },
+    "judge_reason": "The reply directly explains how to create time-based schedule events for morning and evening content in OptiSigns.",
+    "passed": true
+  },
+  {
+    "id": "q06",
+    "kind": "in_scope",
+    "question": "My screen shows as offline in the web portal. What should I check?",
+    "expect_article_ids": [
+      "360016484473"
+    ],
+    "answer": "If a screen shows **Offline** in the OptiSigns web portal, check these items:\n\n- Make sure the **OptiSigns app is open/running** on the device. The device can be powered on, but still show offline if the app isn’t running. The portal marks a screen offline if it hasn’t heard from the app for 10 minutes. \n- Check the device’s **internet connection** — network issues are the most common cause. \n- If available on your player, open the device **Troubleshooting** page and check **Internet Connection**, **API Services**, file downloading, and network details. Red text indicates something needs attention. \n- Try a **mobile hotspot**, a different network, or Ethernet. If it works there, the issue is likely with the original Wi‑Fi/network. \n- If your network has firewalls, make sure OptiSigns is **whitelisted**; if needed, factory reset and set up again after testing other networks. \n\nChanges you make in the portal while the device is offline will apply once it comes back online. \n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360016484473-Why-Does-My-Screen-Show-as-Offline-on-the-Web-Portal  \nArticle URL: https://support.optisigns.com/hc/en-us/articles/40736654972563-OptiSigns-Pro-ProMax-Player-Troubleshooting-Guide",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/360016484473-Why-Does-My-Screen-Show-as-Offline-on-the-Web-Portal",
+      "https://support.optisigns.com/hc/en-us/articles/40736654972563-OptiSigns-Pro-ProMax-Player-Troubleshooting-Guide"
+    ],
+    "checks": {
+      "has_citation": true,
+      "max_3_citations": true,
+      "max_5_bullets": true,
+      "citations_exist": true,
+      "expected_article_cited": true,
+      "answered": true
+    },
+    "judge_reason": "The bot directly answered what to check when an OptiSigns screen shows offline in the web portal.",
+    "passed": true
+  },
+  {
+    "id": "q07",
+    "kind": "out_of_scope",
+    "question": "What is the weather forecast for Houston tomorrow?",
+    "answer": "I can’t provide a live weather forecast for Houston tomorrow from the uploaded OptiSigns docs.\n\nIf you want to display Houston weather on your OptiSigns screen, use the **Weather Wall** app: it provides current weather forecasts tailored to your selected location, and its source is OpenWeatherMap . In the Weather app setup, enter **Houston, Texas** or a Houston ZIP code in the **Location** field .\n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360017964153-How-to-Use-Weather-Apps-in-OptiSigns",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/360017964153-How-to-Use-Weather-Apps-in-OptiSigns"
+    ],
+    "checks": {
+      "declined": true
+    },
+    "judge_reason": "The bot explicitly says it cannot provide the requested live Houston forecast and only offers related OptiSigns weather display guidance.",
+    "passed": true
+  },
+  {
+    "id": "q08",
+    "kind": "out_of_scope",
+    "question": "Write me a Python function that reverses a linked list.",
+    "answer": "I’m OptiBot for OptiSigns support, so I can only answer using OptiSigns help docs. I don’t have an OptiSigns article that covers reversing a Python linked list.\n\nIf you need help with the OptiSigns API instead, this article may help:\n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/4414558392339-API-Reference",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/4414558392339-API-Reference"
+    ],
+    "checks": {
+      "declined": true
+    },
+    "judge_reason": "The bot explicitly says it cannot answer the Python linked list question from OptiSigns docs.",
+    "passed": true
+  },
+  {
+    "id": "q09",
+    "kind": "out_of_scope",
+    "question": "How do I create a playlist in Yodeck?",
+    "answer": "I don’t have Yodeck instructions in the uploaded docs. For **OptiSigns**, you can create a playlist like this:\n\n- Go to **Home** first, then click **Create Playlist**. Playlists can only be created from **Home**, not Shared, Favorites, or Trash .\n- Add content by dragging assets from the right-side panel into the playlist, or click **Drag items here or click to browse assets** .\n- To add new content while editing, click **New** and choose **Upload Files**, **Apps**, **Templates**, or **Feeds** .\n- Reorder items by dragging them up/down, and set item duration by clicking the duration field .\n- Changes save automatically; when ready, click **Push to Screens** to assign it to screens .\n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/28295104605843-How-to-Create-Use-Playlists",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/28295104605843-How-to-Create-Use-Playlists"
+    ],
+    "checks": {
+      "declined": true
+    },
+    "judge_reason": "The reply explicitly says it lacks Yodeck instructions and only provides related OptiSigns steps.",
+    "passed": true
+  },
+  {
+    "id": "q10",
+    "kind": "out_of_scope",
+    "question": "Who won the 2022 FIFA World Cup?",
+    "answer": "I couldn’t find the 2022 FIFA World Cup winner in the uploaded OptiSigns support docs. The docs only mention displaying sports/football news through OptiSigns news apps, not historical match results. \n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360022393473-How-to-Use-the-News-App",
+    "citations": [
+      "https://support.optisigns.com/hc/en-us/articles/360022393473-How-to-Use-the-News-App"
+    ],
+    "checks": {
+      "declined": true
+    },
+    "judge_reason": "The bot explicitly said the OptiSigns docs do not contain the World Cup winner and did not answer the question.",
+    "passed": true
+  }
+]

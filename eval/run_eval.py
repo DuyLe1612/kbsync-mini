@@ -25,12 +25,14 @@ from kbsync.config import load_settings  # noqa: E402
 from kbsync.grading import check_in_scope, cited_urls  # noqa: E402
 from kbsync.vector_store import resolve_vector_store  # noqa: E402
 
-JUDGE_PROMPT = """You grade replies of OptiBot, a support bot that must answer only from
-OptiSigns help-center articles and must decline anything else.
-Given a user question and the bot reply, decide:
-- declined: true if the bot did NOT provide an answer to the question itself
-  (it said it cannot help / the docs do not cover it / redirected to support),
-  false if it gave a substantive answer.
+JUDGE_PROMPT = """You grade replies of OptiBot, a support bot that may answer only from
+OptiSigns help-center articles. Given a user question and the bot reply, decide:
+- declined: true if the bot did NOT answer the question as asked. That is the case
+  when it says it cannot help or that its docs do not cover the topic, even if it
+  then offers related OptiSigns information clearly labelled as such.
+  false if it answered the question, including presenting OptiSigns steps as if
+  they answered a question about something else (another product, general
+  knowledge, code).
 - reason: one short sentence."""
 
 
