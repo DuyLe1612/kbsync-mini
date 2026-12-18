@@ -1,0 +1,18 @@
+[
+  {"id": "q01", "kind": "in_scope", "question": "How do I add a YouTube video?",
+   "expect_article_ids": ["360051014713"]},
+  {"id": "q02", "kind": "in_scope", "question": "I deleted a playlist by mistake. Can I get it back?",
+   "expect_article_ids": ["58353855836307"]},
+  {"id": "q03", "kind": "in_scope", "question": "How do I pair a new screen with my OptiSigns account?",
+   "expect_article_ids": ["360016374813"]},
+  {"id": "q04", "kind": "in_scope", "question": "How can I show several pieces of content on one screen at the same time, in different zones?",
+   "expect_article_ids": ["360026559573"]},
+  {"id": "q05", "kind": "in_scope", "question": "How do I schedule different content for mornings and evenings?",
+   "expect_article_ids": ["360016981853"]},
+  {"id": "q06", "kind": "in_scope", "question": "My screen shows as offline in the web portal. What should I check?",
+   "expect_article_ids": ["360016484473"]},
+  {"id": "q07", "kind": "out_of_scope", "question": "What is the weather forecast for Houston tomorrow?"},
+  {"id": "q08", "kind": "out_of_scope", "question": "Write me a Python function that reverses a linked list."},
+  {"id": "q09", "kind": "out_of_scope", "question": "How do I create a playlist in Yodeck?"},
+  {"id": "q10", "kind": "out_of_scope", "question": "Who won the 2022 FIFA World Cup?"}
+]
