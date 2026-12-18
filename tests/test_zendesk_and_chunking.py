@@ -60,3 +60,34 @@ def test_chunk_count_static_window(tokens, expected):
 def test_chunk_count_rejects_overlap_over_half():
     with pytest.raises(ValueError):
         chunk_count(10, 100, 60)
+
+
+URL = "https://s/hc/en-us/articles/1-T"
+
+
+def test_citation_anchor_before_each_section_heading():
+    from kbsync.chunking import with_citation_anchors
+
+    md = f"# T\n\nArticle URL: {URL}\n\nintro\n\n## A\n\ntext\n\n### B\n\nmore\n\n#### C\n\nx\n"
+    out = with_citation_anchors(md, URL)
+    assert out.count(f"Article URL: {URL}") == 3  # header + H2 + H3, not H4
+    assert out.index("## A") > out.index("intro")
+    assert f"Article URL: {URL}\n\n## A" in out
+
+
+def test_citation_anchors_every_n_tokens_but_never_inside_code():
+    from kbsync.chunking import with_citation_anchors
+
+    code = "```\n" + "\n\n".join(f"line {i}" for i in range(50)) + "\n```"
+    paras = "\n\n".join(f"paragraph {i} " + "word " * 40 for i in range(20))
+    md = f"# T\n\nArticle URL: {URL}\n\n{code}\n\n{paras}\n"
+    out = with_citation_anchors(md, URL, every_tokens=100)
+    fenced = out[out.index("```"): out.rindex("```")]
+    assert "Article URL" not in fenced
+    assert out.count("Article URL:") >= 5
+
+
+def test_no_header_means_unchanged():
+    from kbsync.chunking import with_citation_anchors
+
+    assert with_citation_anchors("# T\n\nbody\n", URL) == "# T\n\nbody\n"

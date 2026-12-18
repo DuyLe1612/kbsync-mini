@@ -17,13 +17,18 @@ class LocalDoc:
     title: str
     url: str
     updated_at: str
-    markdown: str
-    content_hash: str
+    markdown: str  # clean copy, saved to data/articles
+    content_hash: str  # sha256 of upload_text
     chunks: int
+    upload_markdown: str = ""  # copy sent to the vector store (with citation anchors)
 
     @property
     def filename(self) -> str:
         return f"{self.slug}.md"
+
+    @property
+    def upload_text(self) -> str:
+        return self.upload_markdown or self.markdown
 
 
 @dataclass(frozen=True)

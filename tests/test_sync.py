@@ -81,6 +81,29 @@ def test_article_deleted_on_site_is_removed_from_store():
     assert store.article_ids() == ["1"]
 
 
+def test_store_totals_do_not_trust_a_lagging_list_after_deletes():
+    class LaggyStore(FakeStore):
+        """Like the real API: deleted files can still be listed for a moment."""
+
+        def __init__(self):
+            super().__init__()
+            self.ghosts = {}
+
+        def list_remote(self):
+            return list({**self.ghosts, **self.files}.values())
+
+        def remove(self, file_id):
+            self.ghosts[file_id] = self.files.get(file_id)
+            super().remove(file_id)
+
+    store = LaggyStore()
+    run_sync(store, docs(art(1), art(2), art(3)), full_scrape=True)
+    store.ghosts.clear()
+    r = run_sync(store, docs(art(1, "<p>v2</p>"), art(2)), full_scrape=True)
+    assert (r.updated, r.skipped, r.deleted) == (1, 1, 1)
+    assert (r.store_files, r.store_chunks) == (2, 2)
+
+
 def test_failed_update_keeps_serving_previous_version():
     store = FakeStore()
     run_sync(store, docs(art(1)), full_scrape=True)

@@ -46,8 +46,10 @@ def doc_attributes(doc: LocalDoc) -> dict[str, str | float | bool]:
     }
 
 
-def resolve_vector_store(client: OpenAI, vector_store_id: str | None, name: str) -> str:
-    """Use VECTOR_STORE_ID if given, else find by name, else create it."""
+def resolve_vector_store(
+    client: OpenAI, vector_store_id: str | None, name: str, *, create: bool = True
+) -> str | None:
+    """Use VECTOR_STORE_ID if given, else find by name, else create it (unless create=False)."""
     if vector_store_id:
         return client.vector_stores.retrieve(vector_store_id).id
     matches = [vs for vs in client.vector_stores.list(limit=100) if vs.name == name]
@@ -56,9 +58,24 @@ def resolve_vector_store(client: OpenAI, vector_store_id: str | None, name: str)
         if len(matches) > 1:
             log.warning("%d vector stores named %r; using newest %s", len(matches), name, matches[0].id)
         return matches[0].id
+    if not create:
+        return None
     vs = client.vector_stores.create(name=name, metadata={"managed_by": MANAGED_BY})
     log.info("created vector store %s (%s)", vs.id, name)
     return vs.id
+
+
+class EmptyStore:
+    """Stand-in for a vector store that does not exist yet (dry runs only)."""
+
+    def list_remote(self) -> list[RemoteDoc]:
+        return []
+
+    def upload(self, docs: list[LocalDoc]) -> UploadResult:
+        raise RuntimeError("EmptyStore is read-only")
+
+    def remove(self, file_id: str) -> None:
+        raise RuntimeError("EmptyStore is read-only")
 
 
 class OpenAIVectorStore:
@@ -86,7 +103,7 @@ class OpenAIVectorStore:
         return out
 
     def _create_file(self, doc: LocalDoc) -> str:
-        buf = io.BytesIO(doc.markdown.encode("utf-8"))
+        buf = io.BytesIO(doc.upload_text.encode("utf-8"))
         return self.client.files.create(file=(doc.filename, buf, "text/markdown"), purpose="assistants").id
 
     def upload(self, docs: list[LocalDoc]) -> UploadResult:
@@ -111,6 +128,7 @@ class OpenAIVectorStore:
         by_id = {d.article_id: d for d in docs}
         batch = self.client.vector_stores.file_batches.create_and_poll(
             vector_store_id=self.vector_store_id,
+            poll_interval_ms=5000,
             files=[
                 {
                     "file_id": fid,

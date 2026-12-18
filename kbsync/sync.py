@@ -6,7 +6,7 @@ import logging
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .chunking import chunk_count, count_tokens
+from .chunking import chunk_count, count_tokens, with_citation_anchors
 from .converter import article_slug, content_hash, render_article
 from .delta import DeltaPlan, LocalDoc, plan_delta
 from .vector_store import StoreGateway
@@ -44,6 +44,7 @@ def build_local_docs(articles: list[Article], max_tokens: int, overlap: int) -> 
     docs = []
     for art in articles:
         md = render_article(art.title, art.html_url, art.body_html)
+        upload = with_citation_anchors(md, art.html_url)
         docs.append(
             LocalDoc(
                 article_id=str(art.id),
@@ -52,8 +53,9 @@ def build_local_docs(articles: list[Article], max_tokens: int, overlap: int) -> 
                 url=art.html_url,
                 updated_at=art.updated_at,
                 markdown=md,
-                content_hash=content_hash(md),
-                chunks=chunk_count(count_tokens(md), max_tokens, overlap),
+                content_hash=content_hash(upload),
+                chunks=chunk_count(count_tokens(upload), max_tokens, overlap),
+                upload_markdown=upload,
             )
         )
     return docs
@@ -79,7 +81,8 @@ def write_markdown(docs: list[LocalDoc], out_dir: Path, *, prune: bool) -> tuple
     return written, pruned
 
 
-def apply_plan(store: StoreGateway, plan: DeltaPlan, report: SyncReport) -> None:
+def apply_plan(store: StoreGateway, plan: DeltaPlan, report: SyncReport) -> tuple[dict[str, str], set[str]]:
+    """Apply the plan. Returns (article_id -> new file id, removed file ids)."""
     to_upload = plan.add + plan.update
     result = store.upload(to_upload)
     report.failures.update(result.failed)
@@ -93,18 +96,23 @@ def apply_plan(store: StoreGateway, plan: DeltaPlan, report: SyncReport) -> None
 
     # The new copy is live; only now drop the old one. A failed update keeps
     # serving the previous version instead of leaving a hole.
+    removed: set[str] = set()
     for old in plan.replaced:
         if old.article_id in uploaded:
             store.remove(old.vs_file_id)
+            removed.add(old.vs_file_id)
 
     for gone in plan.delete:
         log.info("article %s removed from help center; deleting %s", gone.article_id, gone.vs_file_id)
         store.remove(gone.vs_file_id)
+        removed.add(gone.vs_file_id)
     report.deleted = len({d.article_id for d in plan.delete})
 
     for junk in plan.cleanup:
         store.remove(junk.vs_file_id)
+        removed.add(junk.vs_file_id)
     report.cleaned_up = len(plan.cleanup)
+    return result.uploaded, removed
 
 
 def run_sync(
@@ -134,11 +142,18 @@ def run_sync(
             log.info("[dry-run] delete article %s (%s)", d.article_id, d.vs_file_id)
         return report
 
-    apply_plan(store, plan, report)
+    uploaded, removed = apply_plan(store, plan, report)
     for aid, err in report.failures.items():
         log.error("article %s failed: %s", aid, err)
 
-    final = [r for r in store.list_remote() if r.article_id and r.status == "completed"]
-    report.store_files = len(final)
-    report.store_chunks = sum(r.chunks for r in final)
+    # Store totals = pre-run snapshot minus what we removed plus what we added.
+    # (Re-listing right after deletes can still return the deleted files.)
+    chunks_by_file = {r.vs_file_id: r.chunks for r in remote if r.article_id and r.status == "completed"}
+    for fid in removed:
+        chunks_by_file.pop(fid, None)
+    doc_chunks = {d.article_id: d.chunks for d in docs}
+    for aid, fid in uploaded.items():
+        chunks_by_file[fid] = doc_chunks[aid]
+    report.store_files = len(chunks_by_file)
+    report.store_chunks = sum(chunks_by_file.values())
     return report
