@@ -26,7 +26,7 @@ log = logging.getLogger("kbsync")
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--dry-run", action="store_true", help="compute the delta without changing anything")
+    p.add_argument("--dry-run", action="store_true", help="show the delta; never write to the store")
     p.add_argument("--scrape-only", action="store_true", help="scrape + convert only; no OpenAI calls")
     p.add_argument("--max-articles", type=int, default=None, help="limit articles (disables deletions)")
     return p.parse_args(argv)
@@ -40,7 +40,7 @@ def setup_logging() -> None:
         stream=sys.stdout,
     )
     logging.Formatter.converter = time.gmtime
-    for noisy in ("httpx", "openai", "urllib3"):
+    for noisy in ("httpx", "httpx2", "openai", "urllib3"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
 
@@ -68,15 +68,20 @@ def main(argv: list[str] | None = None) -> int:
 
         from openai import OpenAI
 
-        from kbsync.vector_store import OpenAIVectorStore, resolve_vector_store
+        from kbsync.vector_store import EmptyStore, OpenAIVectorStore, resolve_vector_store
 
         client = OpenAI(api_key=s.openai_api_key, max_retries=5)
-        vs_id = resolve_vector_store(client, s.vector_store_id, s.vector_store_name)
-        log.info("vector store %s; chunking static max=%d overlap=%d",
-                 vs_id, s.chunk_max_tokens, s.chunk_overlap_tokens)
-        store = OpenAIVectorStore(
-            client, vs_id, static_strategy(s.chunk_max_tokens, s.chunk_overlap_tokens), s.upload_workers
-        )
+        vs_id = resolve_vector_store(client, s.vector_store_id, s.vector_store_name,
+                                     create=not args.dry_run)
+        if vs_id is None:
+            log.info("vector store %r does not exist yet; dry run treats it as empty", s.vector_store_name)
+            store = EmptyStore()
+        else:
+            log.info("vector store %s; chunking static max=%d overlap=%d",
+                     vs_id, s.chunk_max_tokens, s.chunk_overlap_tokens)
+            store = OpenAIVectorStore(
+                client, vs_id, static_strategy(s.chunk_max_tokens, s.chunk_overlap_tokens), s.upload_workers
+            )
         report = run_sync(store, docs, full_scrape=not limit,
                           guard_ratio=s.delete_guard_ratio, dry_run=args.dry_run)
     except Exception:

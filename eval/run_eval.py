@@ -55,7 +55,10 @@ def main() -> int:
         print("OPENAI_API_KEY is not set", file=sys.stderr)
         return 1
     client = OpenAI(api_key=s.openai_api_key)
-    vs_id = resolve_vector_store(client, s.vector_store_id, s.vector_store_name)
+    vs_id = resolve_vector_store(client, s.vector_store_id, s.vector_store_name, create=False)
+    if vs_id is None:
+        print(f"vector store {s.vector_store_name!r} not found; run main.py first", file=sys.stderr)
+        return 1
     known_ids = {p.name.split("-", 1)[0] for p in (ROOT / "data" / "articles").glob("*.md")}
     questions = json.loads((ROOT / "eval" / "questions.json").read_text(encoding="utf-8"))
 

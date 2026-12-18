@@ -24,7 +24,10 @@ def main() -> int:
         print("OPENAI_API_KEY is not set", file=sys.stderr)
         return 1
     client = OpenAI(api_key=s.openai_api_key)
-    vs_id = resolve_vector_store(client, s.vector_store_id, s.vector_store_name)
+    vs_id = resolve_vector_store(client, s.vector_store_id, s.vector_store_name, create=False)
+    if vs_id is None:
+        print(f"vector store {s.vector_store_name!r} not found; run main.py first", file=sys.stderr)
+        return 1
     ans = ask(client, s.model, vs_id, question)
     print(f"Q: {question}\n")
     print(ans.text)

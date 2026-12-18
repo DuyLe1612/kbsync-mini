@@ -46,7 +46,7 @@ def load_settings() -> Settings:
         locale=os.getenv("HELP_CENTER_LOCALE", "en-us"),
         vector_store_id=os.getenv("VECTOR_STORE_ID") or None,
         vector_store_name=os.getenv("VECTOR_STORE_NAME", "optibot-kb"),
-        model=os.getenv("OPENAI_MODEL", "gpt-5-mini"),
+        model=os.getenv("OPENAI_MODEL", "gpt-5.4-mini"),
         data_dir=Path(os.getenv("DATA_DIR", "data")),
         artifacts_dir=Path(os.getenv("ARTIFACTS_DIR", "artifacts")),
         max_articles=_int("MAX_ARTICLES", 0),
