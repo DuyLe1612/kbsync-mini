@@ -126,3 +126,22 @@ def test_write_markdown_mirrors_and_prunes(tmp_path):
     written, pruned = write_markdown(docs(art(1)), tmp_path, prune=True)
     assert (written, pruned) == (0, 1)
     assert [p.name for p in tmp_path.iterdir()] == ["1-T.md"]
+
+
+def test_failed_removal_is_reported_and_retried_next_run():
+    class FlakyRemove(FakeStore):
+        broken = True
+
+        def remove(self, file_id):
+            if self.broken:
+                raise RuntimeError("503")
+            super().remove(file_id)
+
+    store = FlakyRemove()
+    run_sync(store, docs(art(1)), full_scrape=True)
+    r = run_sync(store, docs(art(1, "<p>v2</p>")), full_scrape=True)
+    assert r.updated == 1 and r.failed == 1  # new copy live, old copy left behind
+    store.broken = False
+    r = run_sync(store, docs(art(1, "<p>v2</p>")), full_scrape=True)
+    assert (r.skipped, r.cleaned_up, r.failed) == (1, 1, 0)
+    assert store.article_ids() == ["1"]

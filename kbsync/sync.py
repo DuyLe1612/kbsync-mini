@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -81,7 +82,9 @@ def write_markdown(docs: list[LocalDoc], out_dir: Path, *, prune: bool) -> tuple
     return written, pruned
 
 
-def apply_plan(store: StoreGateway, plan: DeltaPlan, report: SyncReport) -> tuple[dict[str, str], set[str]]:
+def apply_plan(
+    store: StoreGateway, plan: DeltaPlan, report: SyncReport, workers: int = 8
+) -> tuple[dict[str, str], set[str]]:
     """Apply the plan. Returns (article_id -> new file id, removed file ids)."""
     to_upload = plan.add + plan.update
     result = store.upload(to_upload)
@@ -96,22 +99,25 @@ def apply_plan(store: StoreGateway, plan: DeltaPlan, report: SyncReport) -> tupl
 
     # The new copy is live; only now drop the old one. A failed update keeps
     # serving the previous version instead of leaving a hole.
-    removed: set[str] = set()
-    for old in plan.replaced:
-        if old.article_id in uploaded:
-            store.remove(old.vs_file_id)
-            removed.add(old.vs_file_id)
-
+    to_remove = [old.vs_file_id for old in plan.replaced if old.article_id in uploaded]
     for gone in plan.delete:
         log.info("article %s removed from help center; deleting %s", gone.article_id, gone.vs_file_id)
-        store.remove(gone.vs_file_id)
-        removed.add(gone.vs_file_id)
+        to_remove.append(gone.vs_file_id)
+    to_remove += [junk.vs_file_id for junk in plan.cleanup]
     report.deleted = len({d.article_id for d in plan.delete})
-
-    for junk in plan.cleanup:
-        store.remove(junk.vs_file_id)
-        removed.add(junk.vs_file_id)
     report.cleaned_up = len(plan.cleanup)
+
+    removed: set[str] = set()
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(store.remove, fid): fid for fid in to_remove}
+        for fut in as_completed(futures):
+            fid = futures[fut]
+            try:
+                fut.result()
+                removed.add(fid)
+            except Exception as exc:  # noqa: BLE001 - the next run retries via cleanup
+                report.failures[f"remove:{fid}"] = str(exc)
+    report.failed = len(report.failures)
     return result.uploaded, removed
 
 
