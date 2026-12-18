@@ -1,0 +1,67 @@
+name: daily-sync
+
+on:
+  schedule:
+    - cron: "23 3 * * *" # once a day, 03:23 UTC (off the top of the hour)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only compute the delta"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # push run logs to the job-logs branch
+
+# Never let two runs edit the same vector store at once.
+concurrency:
+  group: daily-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t kbsync:${{ github.sha }} .
+
+      - name: Run job (main.py in Docker)
+        id: run
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          VECTOR_STORE_ID: ${{ vars.VECTOR_STORE_ID }}
+          EXTRA_ARGS: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          mkdir -p artifacts && chmod 777 artifacts
+          set -o pipefail
+          docker run --rm -e OPENAI_API_KEY -e VECTOR_STORE_ID \
+            -v "$PWD/artifacts:/app/artifacts" \
+            kbsync:${{ github.sha }} main.py $EXTRA_ARGS 2>&1 | tee artifacts/run.log
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "### kbsync daily run: ${{ steps.run.outcome }}"
+            echo '```'
+            grep -E "SUMMARY|WARNING|ERROR" artifacts/run.log || echo "no summary line (see log)"
+            echo '```'
+            [ -f artifacts/last_run.json ] && { echo '```json'; cat artifacts/last_run.json; echo '```'; }
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload run artefacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ github.run_id }}
+          path: artifacts/
+          retention-days: 90
+
+      - name: Publish logs to job-logs branch (public, no login needed)
+        if: always()
+        env:
+          RUN_OUTCOME: ${{ steps.run.outcome }}
+        run: bash scripts/publish_logs.sh
