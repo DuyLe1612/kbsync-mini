@@ -34,12 +34,16 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           VECTOR_STORE_ID: ${{ vars.VECTOR_STORE_ID }}
           EXTRA_ARGS: ${{ inputs.dry_run && '--dry-run' || '' }}
+          # main.py commits its own log to the job-logs branch (same code as on DigitalOcean)
+          LOG_GITHUB_TOKEN: ${{ github.token }}
+          LOG_GITHUB_REPO: ${{ github.repository }}
+          LOG_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mkdir -p artifacts && chmod 777 artifacts
-          set -o pipefail
           docker run --rm -e OPENAI_API_KEY -e VECTOR_STORE_ID \
+            -e LOG_GITHUB_TOKEN -e LOG_GITHUB_REPO -e LOG_RUN_URL \
             -v "$PWD/artifacts:/app/artifacts" \
-            kbsync:${{ github.sha }} main.py $EXTRA_ARGS 2>&1 | tee artifacts/run.log
+            kbsync:${{ github.sha }} main.py $EXTRA_ARGS
 
       - name: Job summary
         if: always()
@@ -59,9 +63,3 @@ jobs:
           name: run-${{ github.run_id }}
           path: artifacts/
           retention-days: 90
-
-      - name: Publish logs to job-logs branch (public, no login needed)
-        if: always()
-        env:
-          RUN_OUTCOME: ${{ steps.run.outcome }}
-        run: bash scripts/publish_logs.sh

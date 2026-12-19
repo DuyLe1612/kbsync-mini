@@ -15,9 +15,10 @@ import logging
 import sys
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 
 from kbsync.chunking import static_strategy
-from kbsync.config import load_settings
+from kbsync.config import Settings, load_settings
 from kbsync.sync import SyncReport, build_local_docs, run_sync, write_markdown
 from kbsync.zendesk import fetch_articles
 
@@ -32,12 +33,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
-def setup_logging() -> None:
+def setup_logging(log_file: Path) -> None:
+    """Log to stdout (the host's log viewer) and to a file that gets published after the run."""
+    log_file.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%SZ",
-        stream=sys.stdout,
+        handlers=[logging.StreamHandler(sys.stdout), logging.FileHandler(log_file, "w", encoding="utf-8")],
     )
     logging.Formatter.converter = time.gmtime
     for noisy in ("httpx", "httpx2", "openai", "urllib3"):
@@ -46,8 +49,16 @@ def setup_logging() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    setup_logging()
     s = load_settings()
+    stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H-%M-%SZ")
+    (s.artifacts_dir / "last_run.json").unlink(missing_ok=True)  # never publish a stale report
+    setup_logging(s.artifacts_dir / "run.log")
+    rc = run(args, s)
+    publish_logs(s, stamp, rc)
+    return rc
+
+
+def run(args: argparse.Namespace, s: Settings) -> int:
     limit = args.max_articles if args.max_articles is not None else s.max_articles
     started = time.monotonic()
 
@@ -104,6 +115,28 @@ def write_report(out_dir, report: SyncReport, vs_id: str, scraped: int, elapsed:
         **report.as_dict(),
     }
     (out_dir / "last_run.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def publish_logs(s: Settings, stamp: str, rc: int) -> None:
+    """Commit run.log + last_run.json to the public log branch, if a token is configured.
+
+    A failed publish is logged but never changes the exit code: the sync itself is what matters.
+    """
+    if not (s.log_github_token and s.log_github_repo):
+        return
+    from kbsync.joblogs import GitHubLogSink, RunRecord, summary_from_log
+
+    for h in logging.getLogger().handlers:
+        h.flush()
+    log_text = (s.artifacts_dir / "run.log").read_text(encoding="utf-8")
+    report = s.artifacts_dir / "last_run.json"
+    rec = RunRecord(stamp, "success" if rc == 0 else "failure", summary_from_log(log_text), s.log_ran_on)
+    try:
+        sha = GitHubLogSink(s.log_github_token, s.log_github_repo, s.log_branch, s.log_keep).publish(
+            rec, log_text, report.read_text(encoding="utf-8") if report.exists() else None)
+        log.info("published logs to %s@%s (%s)", s.log_github_repo, s.log_branch, sha[:7])
+    except Exception:
+        log.exception("could not publish logs to %s@%s", s.log_github_repo, s.log_branch)
 
 
 if __name__ == "__main__":

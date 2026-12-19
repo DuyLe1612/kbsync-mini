@@ -1,0 +1,36 @@
+# DigitalOcean App Platform: the daily job as a scheduled job built from the Dockerfile.
+#   doctl apps create --spec .do/app.yaml      (or Console -> Apps -> Create -> this repo)
+# Set the two SECRET values in the console after the first create.
+name: kbsync-mini
+region: sgp
+jobs:
+  - name: daily-sync
+    kind: SCHEDULED
+    schedule:
+      cron: "23 3 * * *"
+      time_zone: UTC
+    github:
+      repo: DuyLe1612/kbsync-mini
+      branch: main
+      deploy_on_push: true
+    dockerfile_path: Dockerfile # CMD is main.py: runs once, exits 0/1
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - key: OPENAI_API_KEY
+        type: SECRET
+        scope: RUN_TIME
+      - key: VECTOR_STORE_NAME
+        value: optibot-kb
+        scope: RUN_TIME
+      # Publish each run's log to the public job-logs branch (fine-grained token,
+      # this repo only, Contents: read and write).
+      - key: LOG_GITHUB_TOKEN
+        type: SECRET
+        scope: RUN_TIME
+      - key: LOG_GITHUB_REPO
+        value: DuyLe1612/kbsync-mini
+        scope: RUN_TIME
+      - key: LOG_RAN_ON
+        value: DigitalOcean App Platform
+        scope: RUN_TIME

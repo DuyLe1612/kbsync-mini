@@ -31,6 +31,12 @@ class Settings:
     chunk_overlap_tokens: int
     upload_workers: int
     delete_guard_ratio: float
+    # Optional: publish each run's log to a public branch (see kbsync/joblogs.py).
+    log_github_token: str | None
+    log_github_repo: str | None
+    log_branch: str
+    log_keep: int
+    log_ran_on: str  # a run URL or a host label, shown in the log history
 
     @property
     def articles_dir(self) -> Path:
@@ -54,4 +60,9 @@ def load_settings() -> Settings:
         chunk_overlap_tokens=_int("CHUNK_OVERLAP_TOKENS", 200),
         upload_workers=_int("UPLOAD_WORKERS", 8),
         delete_guard_ratio=float(os.getenv("DELETE_GUARD_RATIO", "0.5")),
+        log_github_token=os.getenv("LOG_GITHUB_TOKEN") or None,
+        log_github_repo=os.getenv("LOG_GITHUB_REPO") or None,
+        log_branch=os.getenv("LOG_BRANCH", "job-logs"),
+        log_keep=_int("LOG_KEEP", 90),
+        log_ran_on=os.getenv("LOG_RUN_URL") or os.getenv("LOG_RAN_ON", "local"),
     )
