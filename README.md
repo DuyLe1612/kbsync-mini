@@ -16,7 +16,7 @@ python main.py --scrape-only                     # scrape -> data/articles/*.md,
 python main.py --dry-run                         # show the delta, change nothing
 python main.py                                   # scrape + upload delta + log counts
 python scripts/ask.py "How do I add a YouTube video?"
-pytest && python eval/run_eval.py                # unit tests; 10-question eval -> eval/results.md
+pytest                                           # 60 unit tests (also run in CI)
 ```
 
 Docker (runs once, exits 0 on success, 1 on failure; `API_KEY` also works):
@@ -28,24 +28,10 @@ docker run --rm -e OPENAI_API_KEY=sk-... kbsync main.py
 
 ## How it works
 
-| Step | Decision |
-|---|---|
-| **Scrape** | Public Help Center API (`/api/v2/help_center/en-us/articles.json`), paginated, all ~400 published articles, retry/backoff honouring `Retry-After`. The API body has no nav/header/footer, so no page chrome to strip. |
-| **Clean** | BeautifulSoup + markdownify: ATX headings, fenced code (language kept), `/hc/...` links and images made absolute, `#anchor` links kept relative, video iframes → links, one-column NOTE/TIP tables → blockquotes, styles/empty nodes/invisible chars removed. Each file is `<id>-<Title-Slug>.md` (the article URL's last segment) and starts with `# Title` + `Article URL: …`, the line the bot cites. |
-| **Chunking** | Static, **1000 tokens, 200 overlap**. Median article is ~1,400 tokens and its H2 sections are a few hundred, so a 1000-token window usually holds a whole procedure (steps + notes); 20% overlap carries a step list across a boundary without the default 800/400's 50% duplicate text. The API doesn't report chunk counts, so they are computed locally with the same window rule (tiktoken `cl100k_base`) and logged. |
-| **Citation anchors** | The bot must cite `Article URL:` lines, but with one header per file **57% of chunks had no URL** (measured), and the first eval run returned a correct answer with no citation. The *uploaded* copy therefore repeats `Article URL: …` before each H2/H3 and at least every ~600 tokens (never inside code fences): 99.6% of chunks now carry it, at +15% tokens. `data/articles/` keeps the clean version. |
-| **State** | No database. Every vector-store file carries attributes (`article_id`, `content_hash`, `source_updated_at`, `url`, `chunks`, `managed_by`). Each run lists the store and diffs against the fresh scrape, so a stateless container (or a rerun after a crash) always converges. |
-| **Delta** | SHA-256 of the rendered Markdown (catches article edits *and* converter changes; `updated_at` kept for audit). New → **add**, hash changed → **update** (new copy is embedded *before* the old one is detached and its File deleted, so there's no gap), same → **skip**. |
-| **Deleted articles** | An article in the store but no longer on the site → removed from the store and from `data/articles`. Guard: deletions only run on a full scrape that returned ≥ 50% of the stored article count, so a partial/empty API response can't wipe the store. Failed or duplicate files from an interrupted run are cleaned up. |
-| **Logs** | `SUMMARY added=… updated=… skipped=… deleted=… failed=… files_uploaded=… chunks_embedded=… store_files=… store_chunks=…` plus `artifacts/last_run.json`. |
-| **Schedule** | **DigitalOcean App Platform scheduled job** (`23 3 * * *`, UTC+0) built from this Dockerfile on every push to `main` ([`.do/app.yaml`](.do/app.yaml)); 512 MB instance billed only while it runs (~1 min/day), keys stored as encrypted env vars. The container keeps no state: each run re-scrapes, rebuilds the diff from the vector store's attributes and uploads only the delta (a no-op day logs `skipped=399 files_uploaded=0`). DigitalOcean's own logs need a login, so `main.py` commits each run's log and report to the public `job-logs` branch through the GitHub API (one commit, fine-grained token limited to this repo's contents; [`kbsync/joblogs.py`](kbsync/joblogs.py)). The same image can also be run by hand from GitHub Actions (`daily-sync`, manual trigger). |
+- **Scrape → Markdown:** all ~400 articles from the public Help Center API, converted with BeautifulSoup + markdownify (headings, fenced code, links, images kept; styles and empty nodes dropped). One `<id>-<slug>.md` per article, starting with `# Title` and `Article URL: …`.
+- **Chunking:** static, **1000 tokens with 200 overlap**. The median article is ~1,400 tokens, so a 1000-token window usually holds a whole procedure, and 20% overlap carries a step list across a boundary. The uploaded copy repeats `Article URL:` before each heading so 99.6% of chunks can be cited (57% without it). Each run logs files and chunks embedded.
+- **Delta:** each vector-store file carries `article_id` and a SHA-256 `content_hash` as attributes, so the job needs no database. New → **added**, hash changed → **updated** (new copy embedded before the old one is removed), same → **skipped**; articles gone from the site are deleted, behind a guard against partial scrapes. Log line: `SUMMARY added=… updated=… skipped=… deleted=… files_uploaded=… chunks_embedded=…`.
+- **Daily job:** a **DigitalOcean App Platform** scheduled job (`23 3 * * *` UTC) runs this Docker image ([`.do/app.yaml`](.do/app.yaml)); keys are encrypted env vars. Each run commits its log to the public `job-logs` branch.
+- **Assistant:** OpenAI Playground, model `gpt-5.5`, the verbatim system prompt, File search on the `optibot-kb` store (399 files, 1,039 chunks), filled only through the API.
 
-## Assistant
-
-OpenAI Playground → new prompt, model `gpt-5.5`, the verbatim system prompt (also in `kbsync/assistant.py`), tool **File search** on the `optibot-kb` vector store (filled only by `main.py`, never by drag-and-drop). `scripts/ask.py` and the eval use the same setup through the Responses API. Current store: **399 files, 1,039 chunks**.
-
-**Model choice:** on the citation-sensitive questions (3 runs each) `gpt-5.4-mini` left out the `Article URL:` lines about 20% of the time and `gpt-5.4` cited up to 6 (limit 3). `gpt-5.5` cited 1–2 correct URLs every time and said the docs don't cover a competitor question before offering OptiSigns help.
-
-## Tests & CI
-
-`pytest` covers the converter (headings, code, links, media, tables, cleanup), delta planning (add/update/skip/delete, guard, failed/duplicate cleanup), sync runs against an in-memory store (update order, failed update keeps the old copy, deletion), API pagination and eval grading. CI runs ruff, pytest, a Docker build and a live 5-article scrape on every push. `eval/questions.json` holds 10 questions, 4 of them outside the docs (weather, code, a competitor product, sports) that the bot must decline. Checks: at least one `Article URL:` that is a real article and the expected one, at most 3 URLs and 5 bullets, plus an LLM judge for answered vs declined. **10/10 on two consecutive runs**; answers in [`eval/results.md`](eval/results.md).
+Design decisions, model choice and the 10-question eval (10/10): [`docs/DESIGN.md`](docs/DESIGN.md).
