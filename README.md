@@ -2,7 +2,7 @@
 
 Scrapes a Zendesk help center into clean Markdown, keeps an OpenAI vector store in sync with it once a day (delta only), and backs a support bot ("OptiBot") that answers only from those docs with cited article URLs.
 
-**Daily job logs (public, no sign-in):** [job-logs branch](https://github.com/DuyLe1612/kbsync-mini/blob/job-logs/README.md) · [latest.log](https://github.com/DuyLe1612/kbsync-mini/blob/job-logs/latest.log) · [Actions runs](https://github.com/DuyLe1612/kbsync-mini/actions/workflows/daily-sync.yml)
+**Daily job logs (public, no sign-in):** [job-logs branch](https://github.com/DuyLe1612/kbsync-mini/blob/job-logs/README.md) · [latest.log](https://github.com/DuyLe1612/kbsync-mini/blob/job-logs/latest.log) · [latest.json](https://github.com/DuyLe1612/kbsync-mini/blob/job-logs/latest.json)
 
 ![OptiBot answering "How do I add a YouTube video?" with cited URLs](docs/screenshot-playground.png)
 
@@ -38,7 +38,7 @@ docker run --rm -e OPENAI_API_KEY=sk-... kbsync main.py
 | **Delta** | SHA-256 of the rendered Markdown (catches article edits *and* converter changes; `updated_at` kept for audit). New → **add**, hash changed → **update** (new copy is embedded *before* the old one is detached and its File deleted, so there's no gap), same → **skip**. |
 | **Deleted articles** | An article in the store but no longer on the site → removed from the store and from `data/articles`. Guard: deletions only run on a full scrape that returned ≥ 50% of the stored article count, so a partial/empty API response can't wipe the store. Failed or duplicate files from an interrupted run are cleaned up. |
 | **Logs** | `SUMMARY added=… updated=… skipped=… deleted=… failed=… files_uploaded=… chunks_embedded=… store_files=… store_chunks=…` plus `artifacts/last_run.json`. |
-| **Schedule** | GitHub Actions cron (03:23 UTC daily) builds and runs the same Docker image on GitHub's cloud runners, with the key from repo secrets; `concurrency` prevents overlapping runs. Picked over Render/Railway/DigitalOcean because it is free and its logs can be public. The runner's disk is wiped after every run, as on a Render cron job, and that is fine: the job keeps no local state. Each run re-scrapes, rebuilds the diff from the vector store's attributes and uploads only the delta (a no-op day logs `skipped=399 files_uploaded=0`), so moving to any container cron only needs the env vars. Caveats: GitHub can delay scheduled runs, and disables cron after 60 days without repo activity. Logs go to the job summary, a 90-day artefact, and the `job-logs` branch. |
+| **Schedule** | **DigitalOcean App Platform scheduled job** (`23 3 * * *`, UTC+0) built from this Dockerfile on every push to `main` ([`.do/app.yaml`](.do/app.yaml)); 512 MB instance billed only while it runs (~1 min/day), keys stored as encrypted env vars. The container keeps no state: each run re-scrapes, rebuilds the diff from the vector store's attributes and uploads only the delta (a no-op day logs `skipped=399 files_uploaded=0`). DigitalOcean's own logs need a login, so `main.py` commits each run's log and report to the public `job-logs` branch through the GitHub API (one commit, fine-grained token limited to this repo's contents; [`kbsync/joblogs.py`](kbsync/joblogs.py)). The same image can also be run by hand from GitHub Actions (`daily-sync`, manual trigger). |
 
 ## Assistant
 

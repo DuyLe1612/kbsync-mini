@@ -1,8 +1,8 @@
 name: daily-sync
 
+# The daily schedule runs on DigitalOcean App Platform (.do/app.yaml).
+# This workflow runs the same image on demand, e.g. for a manual re-sync.
 on:
-  schedule:
-    - cron: "23 3 * * *" # once a day, 03:23 UTC (off the top of the hour)
   workflow_dispatch:
     inputs:
       dry_run:
