@@ -1,0 +1,19 @@
+{
+  "finished_at": "2026-12-20T03:23:38+00:00",
+  "vector_store_id": "vs_6b24eab808a08191983e7d5d567652f8",
+  "articles_scraped": 399,
+  "duration_seconds": 19.2,
+  "added": 0,
+  "updated": 0,
+  "skipped": 399,
+  "deleted": 0,
+  "cleaned_up": 0,
+  "failed": 0,
+  "files_uploaded": 0,
+  "chunks_embedded": 0,
+  "store_files": 399,
+  "store_chunks": 1039,
+  "dry_run": false,
+  "deletions_suppressed": null,
+  "failures": {}
+}
