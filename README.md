@@ -4,6 +4,7 @@ Latest: [latest.log](latest.log) · [latest.json](latest.json)
 
 | Run (UTC) | Result | Counts | Log | Ran on |
 |---|---|---|---|---|
+| 2026-12-21T03-23-18Z | success | `added=0 updated=0 skipped=399 deleted=0 failed=0 files_uploaded=0 chunks_embedded=0 store_files=399 store_chunks=1039 duration=19.6s` | [log](runs/2026-12-21T03-23-18Z.log) | DigitalOcean App Platform |
 | 2026-12-20T03-23-19Z | success | `added=0 updated=0 skipped=399 deleted=0 failed=0 files_uploaded=0 chunks_embedded=0 store_files=399 store_chunks=1039 duration=19.2s` | [log](runs/2026-12-20T03-23-19Z.log) | DigitalOcean App Platform |
 | 2026-12-19T07-28-19Z | success | `added=0 updated=0 skipped=399 deleted=0 failed=0 files_uploaded=0 chunks_embedded=0 store_files=399 store_chunks=1039 duration=22.0s` | [log](runs/2026-12-19T07-28-19Z.log) | DigitalOcean App Platform |
 | 2026-12-19T07-02-46Z | success | `added=0 updated=0 skipped=399 deleted=0 failed=0 files_uploaded=0 chunks_embedded=0 store_files=399 store_chunks=1039 duration=10.9s` | [log](runs/2026-12-19T07-02-46Z.log) | [GitHub Actions](https://github.com/DuyLe1612/kbsync-mini/actions/runs/50457543566) |

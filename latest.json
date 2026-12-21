@@ -1,8 +1,8 @@
 {
-  "finished_at": "2026-12-20T03:23:38+00:00",
+  "finished_at": "2026-12-21T03:23:38+00:00",
   "vector_store_id": "vs_6b24eab808a08191983e7d5d567652f8",
   "articles_scraped": 399,
-  "duration_seconds": 19.2,
+  "duration_seconds": 19.6,
   "added": 0,
   "updated": 0,
   "skipped": 399,
