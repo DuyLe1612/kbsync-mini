@@ -1,0 +1,5 @@
+2026-12-22T03:23:20Z INFO kbsync: scraped 399 articles from https://support.optisigns.com
+2026-12-22T03:23:32Z INFO kbsync: markdown: 399 written/changed, 0 pruned -> data/articles
+2026-12-22T03:23:33Z INFO kbsync: vector store vs_6b24eab808a08191983e7d5d567652f8; chunking static max=1000 overlap=200
+2026-12-22T03:23:38Z INFO kbsync.sync: plan: {'added': 0, 'updated': 0, 'skipped': 399, 'deleted': 0, 'cleaned_up': 0}
+2026-12-22T03:23:38Z INFO kbsync: SUMMARY added=0 updated=0 skipped=399 deleted=0 failed=0 files_uploaded=0 chunks_embedded=0 store_files=399 store_chunks=1039 duration=20.5s
